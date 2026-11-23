@@ -253,11 +253,34 @@ function PokemonImage({ pokemon, className = "", alt = "" }) {
   return <img className={className} src={sources[sourceIndex]} alt={alt || pokemon.name} onError={() => setSourceIndex((current) => Math.min(current + 1, sources.length - 1))} />;
 }
 
-const trainerNames = ["Rafael", "Bianca", "Caio", "Lívia", "Diego", "Maya", "Theo", "Helena", "Bruno", "Nina", "Enzo", "Clara"];
+const trainerNames = [
+  "Rafael", "Bianca", "Caio", "Lívia", "Diego", "Maya", "Theo", "Helena", "Bruno", "Nina", "Enzo", "Clara",
+  "Arthur", "Beatriz", "César", "Diana", "Eduardo", "Fernanda", "Gustavo", "Heloísa", "Ícaro", "Júlia", "Kaique", "Larissa",
+  "Marcos", "Natália", "Otávio", "Paula", "Quintino", "Renata", "Samuel", "Talita", "Ulisses", "Valentina", "Wesley", "Yasmin",
+  "Alex", "Bárbara", "Cristiano", "Débora", "Fábio", "Gabriela", "Heitor", "Isabela", "Jonas", "Karina", "Leonardo", "Manuela",
+  "Nicolas", "Olívia", "Pedro", "Rebeca", "Sérgio", "Tainá", "Vitor", "Vitória", "William", "Zoe", "André", "Camila",
+  "Danilo", "Elaine", "Felipe", "Giovana",
+];
 const trainerSprites = ["acetrainer-gen1", "acetrainerf-gen1", "beauty-gen1", "bugcatcher-gen1", "fisher-gen1", "hiker-gen1", "lass-gen1", "schoolboy-gen4", "scientist-gen1", "swimmer-gen1", "youngster-gen1"];
 const tournamentSizes = [4, 8, 16, 32, 64];
-const buildTrainerNames = (amount) => Array.from({ length: amount }, (_, index) => `${trainerNames[index % trainerNames.length]}${index >= trainerNames.length ? ` ${Math.floor(index / trainerNames.length) + 1}` : ""}`);
+const campaignStarterIdsByGeneration = { 1: [1, 4, 7], 2: [152, 155, 158], 3: [252, 255, 258], 4: [387, 390, 393], 5: [494, 497, 501], 6: [650, 653, 656], 7: [722, 725, 728], 8: [810, 813, 816], 9: [906, 909, 912] };
+const campaignStarterFormIdsByGeneration = { 1: [1, 2, 3, 4, 5, 6, 7, 8, 9], 2: [152, 153, 154, 155, 156, 157, 158, 159, 160], 3: [252, 253, 254, 255, 256, 257, 258], 4: [387, 388, 389, 390, 391, 392, 393, 394, 395], 5: [494, 495, 496, 497, 498, 499, 500, 501, 502], 6: [650, 651, 652, 653, 654, 655, 656, 657, 658], 7: [722, 723, 724, 725, 726, 727, 728], 8: [810, 811, 812, 813, 814, 815, 816], 9: [906, 907, 908, 909, 910, 911, 912] };
+const campaignKantoRockIds = [74, 75, 76, 95, 138, 139, 140, 141];
+const campaignForbiddenLegendaryIds = new Set([144, 145, 146, 150, 151]);
+const campaignGymDefinitions = [
+  { name: "Brock", badge: "boulder", type: "Pedra", teamSize: 4, ids: [74, 75, 76, 95, 138, 139, 140, 141] },
+  { name: "Misty", badge: "cascade", type: "Água", teamSize: 4, ids: [7, 8, 9, 54, 55, 60, 61, 62, 72, 73, 116, 117, 118, 119, 120, 121, 129, 130, 138, 139, 140, 141] },
+  { name: "Lt. Surge", badge: "thunder", type: "Elétrico", teamSize: 5, ids: [25, 26, 81, 82, 100, 101, 125, 135] },
+  { name: "Erika", badge: "rainbow", type: "Grama", teamSize: 5, ids: [1, 2, 3, 43, 44, 45, 69, 70, 71, 102, 103, 114] },
+  { name: "Koga", badge: "soul", type: "Veneno", teamSize: 5, ids: [23, 24, 29, 30, 31, 32, 33, 34, 88, 89, 109, 110] },
+  { name: "Sabrina", badge: "marsh", type: "Psíquico", teamSize: 6, ids: [63, 64, 65, 96, 97, 122] },
+  { name: "Blaine", badge: "volcano", type: "Fogo", teamSize: 6, ids: [4, 5, 6, 37, 38, 58, 59, 77, 78] },
+  { name: "Giovanni", badge: "earth", type: "Terrestre", teamSize: 7, ids: [27, 28, 50, 51, 104, 105, 111, 112] },
+];
+const campaignEvolutionMap = { 1: 2, 2: 3, 4: 5, 5: 6, 7: 8, 8: 9, 10: 11, 11: 12, 13: 14, 14: 15, 16: 17, 17: 18, 19: 20, 21: 22, 23: 24, 25: 26, 27: 28, 29: 30, 30: 31, 32: 33, 33: 34, 35: 36, 37: 38, 39: 40, 41: 42, 43: 44, 44: 45, 46: 47, 48: 49, 50: 51, 52: 53, 54: 55, 56: 57, 58: 59, 60: 61, 61: 62, 63: 64, 64: 65, 66: 67, 67: 68, 69: 70, 70: 71, 72: 73, 74: 75, 75: 76, 79: 80, 81: 82, 84: 85, 86: 87, 88: 89, 90: 91, 92: 93, 93: 94, 96: 97, 98: 99, 100: 101, 102: 103, 104: 105, 109: 110, 111: 112, 116: 117, 117: 118, 120: 121, 129: 130, 133: 134, 138: 139, 140: 141, 147: 148, 148: 149 };
+const buildTrainerNames = (amount) => Array.from({ length: amount }, (_, index) => trainerNames[index] || `Treinador ${index + 1}`);
 const randomItems = (items, amount) => [...items].sort(() => Math.random() - 0.5).slice(0, amount);
+const randomTeamIndex = (team) => team.length ? Math.floor(Math.random() * team.length) : -1;
 const moveLabel = (move) => move.name.replaceAll("-", " ");
 const showdownPokemonName = (pokemon) => pokemon.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace("♀", "-f").replace("♂", "-m").replace(/[’.' ]/g, "").replace("mr-mime", "mr-mime");
 const getCorrectedPokemonTypes = (pokemon, types = []) => {
@@ -821,6 +844,7 @@ function BattlesPage({ team, chosenMoves, pokemonCatalog, savedTeams }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [activeBattle, setActiveBattle] = useState(null);
+  const [pendingBattleSetup, setPendingBattleSetup] = useState(null);
   const [battleLoading, setBattleLoading] = useState(false);
   const [reviewMode, setReviewMode] = useState(false);
   const [tournamentSize, setTournamentSize] = useState(8);
@@ -831,6 +855,196 @@ function BattlesPage({ team, chosenMoves, pokemonCatalog, savedTeams }) {
   const [directCustomTeams, setDirectCustomTeams] = useState({ player: [], enemy: [] });
   const [directBuilderSide, setDirectBuilderSide] = useState("player");
   const [directBuilderQuery, setDirectBuilderQuery] = useState("");
+  const [campaign, setCampaign] = useState(null);
+  const [campaignChoice, setCampaignChoice] = useState(null);
+  const [campaignLoading, setCampaignLoading] = useState(false);
+  const [campaignSwapIndex, setCampaignSwapIndex] = useState(null);
+  const [campaignEntryChoice, setCampaignEntryChoice] = useState(null);
+  const [savedCampaign, setSavedCampaign] = useState(() => {
+    const saved = JSON.parse(localStorage.getItem("pokemon-campaign-save") || "null");
+    return saved?.campaign || saved;
+  });
+  const [savedCampaignChoice, setSavedCampaignChoice] = useState(() => JSON.parse(localStorage.getItem("pokemon-campaign-save") || "null")?.campaignChoice || null);
+
+  const saveCampaign = () => {
+    if (!campaign) return;
+    localStorage.setItem("pokemon-campaign-save", JSON.stringify({ campaign, campaignChoice }));
+    setSavedCampaign(campaign);
+    setSavedCampaignChoice(campaignChoice);
+    setError("");
+  };
+  const continueCampaign = () => {
+    if (!savedCampaign) return;
+    setCampaign(savedCampaign);
+    setCampaignChoice(savedCampaignChoice);
+    setCampaignSwapIndex(null);
+    setCampaignEntryChoice(null);
+    setActiveBattle(null);
+    setPendingBattleSetup(null);
+  };
+
+  const swapCampaignRosterPokemon = (index) => {
+    if (!campaign || index < 0 || index >= campaign.playerTeam.length) return;
+    if (campaignSwapIndex === null) {
+      setCampaignSwapIndex(index);
+      return;
+    }
+    if (campaignSwapIndex === index) {
+      setCampaignSwapIndex(null);
+      return;
+    }
+    const selectedGroup = campaignSwapIndex < campaign.titularCount;
+    const targetGroup = index < campaign.titularCount;
+    if (selectedGroup === targetGroup) {
+      setCampaignSwapIndex(index);
+      return;
+    }
+    setCampaign((current) => {
+      if (!current) return current;
+      const playerTeam = [...current.playerTeam];
+      [playerTeam[campaignSwapIndex], playerTeam[index]] = [playerTeam[index], playerTeam[campaignSwapIndex]];
+      return { ...current, playerTeam };
+    });
+    setCampaignSwapIndex(null);
+  };
+
+  const getCampaignBasePool = (allowLegendaries = false) => pokemonCatalog.filter((pokemon) => {
+    const baseId = pokemon.baseId || pokemon.id;
+    return baseId === pokemon.id && pokemon.id <= 151 && (allowLegendaries || !campaignForbiddenLegendaryIds.has(pokemon.id)) && !pokemon.name.includes("-");
+  });
+  const getCampaignInitialPool = () => [...new Map([...pokemonCatalog, ...pokemonList]
+    .filter((pokemon) => pokemon.id <= 151 && !campaignForbiddenLegendaryIds.has(pokemon.id) && !isExcludedForm(pokemon.name))
+    .map((pokemon) => [pokemon.id, pokemon])).values()];
+  const getCampaignPokemon = (id) => getCampaignBasePool().find((pokemon) => pokemon.id === id) || pokemonList.find((pokemon) => pokemon.id === id);
+  const enrichCampaignPokemon = async (pokemon) => {
+    const data = await loadPokemonData(pokemon.id);
+    const availableMoves = await loadPokemonMoves(pokemon.id, pokemon.baseId, pokemon.name);
+    return { ...pokemon, level: 20, stats: getPokemonStats(data), moves: await chooseRandomBattleMoves(pokemon, availableMoves) };
+  };
+  const getCampaignChoices = (amount, excludedIds = [], allowLegendaries = false) => randomItems(getCampaignBasePool(allowLegendaries).filter((pokemon) => !excludedIds.includes(pokemon.id)), amount);
+
+  const createCampaignStage = async (gymIndex) => {
+    const gym = campaignGymDefinitions[gymIndex];
+    const pool = getCampaignBasePool(gymIndex >= 7);
+    const trainerSpritesForCampaign = randomItems(await loadTrainerSpritePool(), 5);
+    const routeTeamSize = gymIndex === 0 ? 2 : gymIndex < 3 ? 3 : 4;
+    const routeNames = Array.from({ length: 4 }, (_, index) => trainerNames[gymIndex * 4 + index] || `Treinador ${gymIndex * 4 + index + 1}`);
+    const trainers = await Promise.all(routeNames.map(async (name, index) => {
+      const trainer = await createRandomOpponent(name, `campaign-gym-${gymIndex}-trainer-${index}`, trainerSpritesForCampaign[index] || trainerSprites[index % trainerSprites.length], pool);
+      return { ...trainer, team: trainer.team.slice(0, routeTeamSize), campaignLabel: `Treinador ${index + 1}/4` };
+    }));
+    const leaderPool = gym.ids.map((id) => getCampaignPokemon(id)).filter(Boolean);
+    const leader = await createRandomOpponent(gym.name, `campaign-gym-${gymIndex}-leader`, trainerSpritesForCampaign[4] || trainerSprites[gymIndex % trainerSprites.length], leaderPool);
+    trainers.push({ ...leader, team: leader.team.slice(0, gym.teamSize), campaignLabel: `Ginásio ${gymIndex + 1}/8`, isGymLeader: true, badge: gym.badge, gymType: gym.type });
+    return trainers;
+  };
+
+  const startCampaign = async () => {
+    setCampaignLoading(true);
+    setError("");
+    setCampaignEntryChoice(null);
+    try {
+      const starterOptions = randomItems(getCampaignInitialPool(), 3);
+      setCampaign({ generation: 1, region: "Kanto", gymIndex: 0, playerTeam: [], titularCount: 0, lives: 4, wins: 0, winPoints: 0, opponentIndex: 0, trainers: [], badges: [], phase: "setup" });
+      setCampaignChoice({ type: "starter", options: starterOptions });
+      setCampaignSwapIndex(null);
+    } catch (requestError) {
+      setError(`Não foi possível iniciar a campanha: ${requestError.message}`);
+    } finally {
+      setCampaignLoading(false);
+    }
+  };
+
+  const getCampaignEvolutionChoices = () => (campaign?.playerTeam || [])
+    .map((pokemon, index) => ({ index, pokemon, nextId: campaignEvolutionMap[pokemon.id], next: getCampaignPokemon(campaignEvolutionMap[pokemon.id]) }))
+    .filter(({ next }) => next);
+
+  const openCampaignChoice = (type) => {
+    if (!campaign) return;
+    const allowLegendaries = (campaign.gymIndex || 0) >= 7;
+    const options = type === "capture"
+      ? getCampaignChoices(3, campaign.playerTeam.map((pokemon) => pokemon.id), allowLegendaries)
+      : getCampaignEvolutionChoices();
+    setCampaignChoice({ ...campaignChoice, type, options });
+  };
+
+  const chooseCampaignOption = async (option) => {
+    if (!campaign || !campaignChoice) return;
+    setCampaignLoading(true);
+    try {
+      if (campaignChoice.type === "starter") {
+        const starter = await enrichCampaignPokemon(option);
+        const partnerOptions = getCampaignChoices(3, [option.id]);
+        setCampaign((current) => ({ ...current, playerTeam: [starter], titularCount: 1 }));
+        setCampaignChoice({ type: "partner", options: partnerOptions });
+        return;
+      }
+      if (campaignChoice.type === "partner") {
+        const partner = await enrichCampaignPokemon(option);
+        const trainers = await createCampaignStage(0);
+        setCampaign((current) => ({ ...current, playerTeam: [...current.playerTeam, partner], titularCount: 2, trainers, phase: "battle" }));
+        setCampaignChoice(null);
+        return;
+      }
+      if (campaignChoice.type === "move") {
+        const selectedPokemon = campaign.playerTeam[option.index];
+        const currentMoveNames = new Set((selectedPokemon.moves || []).map((move) => move.name));
+        const available = await loadPokemonMoves(selectedPokemon.id, selectedPokemon.baseId, selectedPokemon.name);
+        const candidates = randomItems(available.filter((move) => !currentMoveNames.has(move.name)), 2);
+        const newMoves = await Promise.all(candidates.map((move) => move.url ? loadMove(move.url) : Promise.resolve(move)));
+        setCampaignChoice({ ...campaignChoice, type: "move-select", pokemonIndex: option.index, pokemon: selectedPokemon, newMoves });
+        return;
+      }
+      if (campaignChoice.type === "move-select") {
+        let nextTeam = campaign.playerTeam;
+        if (option.action === "replaceMove") {
+          nextTeam = campaign.playerTeam.map((pokemon, index) => index === campaignChoice.pokemonIndex ? { ...pokemon, moves: (pokemon.moves || []).map((move, moveIndex) => moveIndex === option.currentIndex ? option.newMove : move) } : pokemon);
+        }
+        if (campaignChoice.nextReward) {
+          setCampaign((current) => current ? { ...current, playerTeam: nextTeam, winPoints: 0, phase: "choice" } : current);
+          setCampaignChoice({ type: "menu", options: [], advanceOpponent: false });
+        } else {
+          setCampaign((current) => current ? { ...current, playerTeam: nextTeam, phase: campaignChoice.afterPhase || "battle" } : current);
+          setCampaignChoice(null);
+        }
+        return;
+      }
+      let nextTeam = campaign.playerTeam;
+      if (campaignChoice.type === "capture") {
+        if (campaign.playerTeam.length >= 9) {
+          setCampaignChoice({ ...campaignChoice, type: "replace", newPokemon: option });
+          return;
+        }
+        const captured = await enrichCampaignPokemon(option);
+        nextTeam = [...nextTeam, captured];
+      } else if (campaignChoice.type === "replace") {
+        const replacement = await enrichCampaignPokemon(campaignChoice.newPokemon);
+        nextTeam = campaign.playerTeam.map((pokemon, index) => index === option.index ? replacement : pokemon);
+      } else {
+        const evolved = await enrichCampaignPokemon(option.next);
+        nextTeam = campaign.playerTeam.map((pokemon, index) => index === option.index ? evolved : pokemon);
+      }
+      setCampaign((current) => ({ ...current, playerTeam: nextTeam, titularCount: Math.min(6, nextTeam.length), winPoints: 0, opponentIndex: campaignChoice.advanceOpponent ? current.opponentIndex + 1 : current.opponentIndex, phase: "battle" }));
+      setCampaignChoice(null);
+    } catch (requestError) {
+      setError(`Não foi possível concluir a escolha: ${requestError.message}`);
+    } finally {
+      setCampaignLoading(false);
+    }
+  };
+
+  const beginCampaignBattle = () => {
+    if (!campaign || campaign.phase !== "battle" || activeBattle || pendingBattleSetup) return;
+    const enemy = campaign.trainers[campaign.opponentIndex];
+    if (!enemy) return;
+    beginBattle({
+      id: `campaign-match-${campaign.opponentIndex}`,
+      campaign: true,
+      campaignOpponentIndex: campaign.opponentIndex,
+      a: { id: "campaign-player", name: "Você", isUser: true, trainerSprite: trainerSprites[0], team: campaign.playerTeam },
+      b: enemy,
+    });
+  };
 
   const startTournament = async (asReview = false) => {
     setLoading(true);
@@ -918,11 +1132,24 @@ function BattlesPage({ team, chosenMoves, pokemonCatalog, savedTeams }) {
     beginReviewBattle(match);
   };
 
-  const beginBattle = async (match) => {
-    setBattleLoading(true);
-    setError("");
+  const beginBattle = (match) => {
     const player = match.a.isUser ? match.a : match.b;
     const enemy = match.a.isUser ? match.b : match.a;
+    setError("");
+    setPendingBattleSetup({ match, player, enemy });
+  };
+
+  const confirmBattleStart = async (playerIndex) => {
+    if (!pendingBattleSetup) return;
+    const { match, player, enemy } = pendingBattleSetup;
+    const enemyIndex = randomTeamIndex(enemy.team);
+    if (playerIndex < 0 || enemyIndex < 0) {
+      setError("Os dois treinadores precisam ter pelo menos um Pokémon.");
+      return;
+    }
+    setBattleLoading(true);
+    setError("");
+    setPendingBattleSetup(null);
     try {
       const enrichTrainer = async (trainer) => ({
         ...trainer,
@@ -939,22 +1166,24 @@ function BattlesPage({ team, chosenMoves, pokemonCatalog, savedTeams }) {
         })),
       });
       const [enrichedPlayer, enrichedEnemy, battleApiSnapshot] = await Promise.all([enrichTrainer(player), enrichTrainer(enemy), loadBattleApiSnapshot()]);
-      const playerPokemon = enrichedPlayer.team[0];
-      const enemyPokemon = enrichedEnemy.team[0];
+      const playerPokemon = enrichedPlayer.team[playerIndex];
+      const enemyPokemon = enrichedEnemy.team[enemyIndex];
       setActiveBattle({
         matchId: match.id,
+        campaign: Boolean(match.campaign),
+        campaignOpponentIndex: match.campaignOpponentIndex,
         player: enrichedPlayer,
         enemy: enrichedEnemy,
-        playerIndex: 0,
-        enemyIndex: 0,
+        playerIndex,
+        enemyIndex,
         playerHp: getMaxHp(playerPokemon),
         enemyHp: getMaxHp(enemyPokemon),
         faintedPlayer: [],
         faintedEnemy: [],
-        playerBoosts: { 0: {} },
-        enemyBoosts: { 0: {} },
-        playerStatuses: { 0: emptyStatus() },
-        enemyStatuses: { 0: emptyStatus() },
+        playerBoosts: { [playerIndex]: {} },
+        enemyBoosts: { [enemyIndex]: {} },
+        playerStatuses: { [playerIndex]: emptyStatus() },
+        enemyStatuses: { [enemyIndex]: emptyStatus() },
         playerKOs: 0,
         playerSwitchTokens: 0,
         battleApiSnapshot,
@@ -990,23 +1219,25 @@ function BattlesPage({ team, chosenMoves, pokemonCatalog, savedTeams }) {
         })),
       });
       const [player, enemy] = await Promise.all([enrichTrainer(match.a), enrichTrainer(match.b)]);
-      const playerPokemon = player.team[0];
-      const enemyPokemon = enemy.team[0];
+      const playerIndex = randomTeamIndex(player.team);
+      const enemyIndex = randomTeamIndex(enemy.team);
+      const playerPokemon = player.team[playerIndex];
+      const enemyPokemon = enemy.team[enemyIndex];
       setActiveBattle({
         matchId: match.id,
         review: true,
         player,
         enemy,
-        playerIndex: 0,
-        enemyIndex: 0,
+        playerIndex,
+        enemyIndex,
         playerHp: getMaxHp(playerPokemon),
         enemyHp: getMaxHp(enemyPokemon),
         faintedPlayer: [],
         faintedEnemy: [],
-        playerBoosts: { 0: {} },
-        enemyBoosts: { 0: {} },
-        playerStatuses: { 0: emptyStatus() },
-        enemyStatuses: { 0: emptyStatus() },
+        playerBoosts: { [playerIndex]: {} },
+        enemyBoosts: { [enemyIndex]: {} },
+        playerStatuses: { [playerIndex]: emptyStatus() },
+        enemyStatuses: { [enemyIndex]: emptyStatus() },
         playerKOs: 0,
         playerSwitchTokens: 0,
         turn: 0,
@@ -1023,11 +1254,65 @@ function BattlesPage({ team, chosenMoves, pokemonCatalog, savedTeams }) {
   };
 
   const finishBattle = (winner) => {
+    if (activeBattle.campaign) {
+      const playerWon = winner.id === "campaign-player";
+      setActiveBattle(null);
+      if (!playerWon) {
+        const remainingLives = Math.max(0, (campaign?.lives || 0) - 1);
+        const lostToGymLeader = campaign?.trainers[activeBattle.campaignOpponentIndex]?.isGymLeader;
+        setCampaign((current) => current ? {
+          ...current,
+          lives: remainingLives,
+          wins: current.wins,
+          opponentIndex: lostToGymLeader ? 0 : activeBattle.campaignOpponentIndex + 1,
+          phase: remainingLives === 0 ? "lost" : "battle",
+        } : current);
+        return;
+      }
+      const nextWins = (campaign?.wins || 0) + 1;
+      const nextPoints = (campaign?.winPoints || 0) + 1;
+      const defeatedGym = campaign?.trainers[activeBattle.campaignOpponentIndex]?.isGymLeader;
+      if (defeatedGym) {
+        const currentGymIndex = campaign.gymIndex || 0;
+        const currentGym = campaignGymDefinitions[currentGymIndex];
+        const nextGymIndex = currentGymIndex + 1;
+        const nextBadgeCount = campaign.badges.length + (campaign.badges.includes(currentGym.badge) ? 0 : 1);
+        const extraLife = nextBadgeCount % 2 === 0 ? 1 : 0;
+        const moveReward = nextBadgeCount % 4 === 0;
+        if (!campaignGymDefinitions[nextGymIndex]) {
+          setCampaign((current) => current ? { ...current, wins: nextWins, winPoints: nextPoints, lives: current.lives + extraLife, badges: current.badges.includes(currentGym.badge) ? current.badges : [...current.badges, currentGym.badge], phase: "complete" } : current);
+          if (moveReward) setCampaignChoice({ type: "move", options: [], nextReward: false, afterPhase: "complete" });
+          return;
+        }
+        const rewardAfterGym = nextPoints >= 3;
+        setCampaign((current) => current ? { ...current, wins: nextWins, winPoints: nextPoints, lives: current.lives + extraLife, gymIndex: nextGymIndex, opponentIndex: 0, badges: current.badges.includes(currentGym.badge) ? current.badges : [...current.badges, currentGym.badge], trainers: [], phase: "loading-stage" } : current);
+        setCampaignChoice(null);
+        setCampaignLoading(true);
+        createCampaignStage(nextGymIndex).then((trainers) => {
+          setCampaign((current) => current ? { ...current, trainers, phase: moveReward ? "move-choice" : rewardAfterGym ? "choice" : "battle" } : current);
+          if (moveReward) setCampaignChoice({ type: "move", options: [], nextReward: rewardAfterGym, afterPhase: "battle", advanceOpponent: false });
+          else if (rewardAfterGym) setCampaignChoice({ type: "menu", options: [], advanceOpponent: false });
+        }).catch((requestError) => {
+          setError(`Não foi possível preparar o próximo caminho: ${requestError.message}`);
+          setCampaign((current) => current ? { ...current, phase: "battle" } : current);
+        }).finally(() => setCampaignLoading(false));
+        return;
+      }
+      setCampaign((current) => current ? { ...current, wins: nextWins, winPoints: nextPoints, phase: nextPoints >= 3 ? "choice" : "battle" } : current);
+      if (nextPoints >= 3) {
+        setCampaignChoice({ type: "menu", options: [], advanceOpponent: true });
+      } else {
+        setCampaign((current) => current ? { ...current, opponentIndex: activeBattle.campaignOpponentIndex + 1 } : current);
+      }
+      return;
+    }
+    const lostAsPlayer = !activeBattle.review && !winner.isUser && winner.id !== "user";
     setTournament((current) => {
       if (!current) return current;
       const rounds = current.rounds.map((round, index) => index === current.currentRound ? round.map((match) => match.id === activeBattle.matchId ? { ...match, winner } : match) : round);
-      return { ...current, rounds, eliminated: activeBattle.review ? false : !winner.isUser && winner.id !== "user" };
+      return { ...current, rounds, eliminated: activeBattle.review ? false : lostAsPlayer };
     });
+    if (lostAsPlayer) setReviewMode(true);
     setActiveBattle(null);
   };
 
@@ -1037,9 +1322,22 @@ function BattlesPage({ team, chosenMoves, pokemonCatalog, savedTeams }) {
       ? directCustomTeams[side]
       : savedTeams.find((savedTeam) => String(savedTeam.id) === source)?.team || [];
 
+  const setDirectTeamSource = (side, source) => {
+    if (side === "player") setDirectPlayerSource(source);
+    else setDirectEnemySource(source);
+    if (source === "build") setDirectBuilderSide(side);
+  };
+
   const startDirectBattle = async (watchOnly = false) => {
-    const playerTeam = getDirectTeam(directPlayerSource, "player");
-    const enemyTeam = getDirectTeam(directEnemySource, "enemy");
+    // Keep an isolated snapshot so the battle can add HP/status/move data
+    // without changing the teams selected in this screen or mixing both sides.
+    const cloneTeam = (source, side) => getDirectTeam(source, side).map((pokemon) => ({
+      ...pokemon,
+      types: [...(pokemon.types || [])],
+      moves: pokemon.moves ? pokemon.moves.map((move) => ({ ...move })) : undefined,
+    }));
+    const playerTeam = cloneTeam(directPlayerSource, "player");
+    const enemyTeam = cloneTeam(directEnemySource, "enemy");
     if (!playerTeam.length || !enemyTeam.length) {
       setError("Escolha dois times antes de iniciar a batalha.");
       return;
@@ -1177,7 +1475,7 @@ function BattlesPage({ team, chosenMoves, pokemonCatalog, savedTeams }) {
 
   const switchPokemon = (nextIndex) => {
     const forcedReplacement = activeBattle?.pendingReplacement?.side === "player";
-    if (!activeBattle || (activeBattle.resolving && !forcedReplacement) || (!forcedReplacement && activeBattle.playerSwitchTokens < 1) || nextIndex === activeBattle.playerIndex || activeBattle.faintedPlayer.includes(nextIndex)) return;
+    if (!activeBattle || (activeBattle.resolving && !forcedReplacement) || (!forcedReplacement && !activeBattle.campaign && activeBattle.playerSwitchTokens < 1) || nextIndex === activeBattle.playerIndex || activeBattle.faintedPlayer.includes(nextIndex)) return;
     const nextPokemon = activeBattle.player.team[nextIndex];
     if (forcedReplacement) {
       setActiveBattle({
@@ -1224,6 +1522,7 @@ function BattlesPage({ team, chosenMoves, pokemonCatalog, savedTeams }) {
       <div className="subpage-heading"><span className="section-label">Arena</span><h2>Torneio Pokémon</h2><p>Escolha como você quer jogar antes de entrar na arena.</p></div>
       {!team.length && <div className="api-error">Monte ou carregue um time antes de começar.</div>}
       <div className="arena-mode-grid">
+        <button className="arena-mode-card" onClick={() => { setArenaMode("campaign"); setCampaignEntryChoice("menu"); }} disabled={campaignLoading}><span className="arena-mode-icon">🌿</span><strong>Campanha Kanto</strong><small>Comece com um inicial, capture Pokémon e enfrente treinadores até Brock.</small></button>
         <button className="arena-mode-card" onClick={() => setArenaMode("competition")} disabled={!team.length}><span className="arena-mode-icon">🏆</span><strong>Competição</strong><small>Jogue com o time selecionado e avance pelas rodadas do torneio.</small></button>
         <button className="arena-mode-card" onClick={() => setArenaMode("review")} disabled={!team.length}><span className="arena-mode-icon">▶</span><strong>Review / Replay</strong><small>Apenas assista às lutas e simule todas ou uma luta por vez.</small></button>
         <button className="arena-mode-card" onClick={() => setArenaMode("battle")} disabled={!team.length}><span className="arena-mode-icon">⚔</span><strong>Batalha</strong><small>Escolha dois times e acompanhe uma batalha individual.</small></button>
@@ -1251,11 +1550,40 @@ function BattlesPage({ team, chosenMoves, pokemonCatalog, savedTeams }) {
       <div className="direct-battle-setup"><h3>Escolha os treinadores</h3><div className="direct-battle-fields">
         <label>Nome do Treinador 1<input value={directPlayerName} onChange={(event) => setDirectPlayerName(event.target.value)} maxLength={24} placeholder="Nome do treinador" /></label>
         <label>Nome do Treinador 2<input value={directEnemyName} onChange={(event) => setDirectEnemyName(event.target.value)} maxLength={24} placeholder="Nome do treinador" /></label>
-        <label>Time do Treinador 1<select value={directPlayerSource} onChange={(event) => setDirectPlayerSource(event.target.value)}><option value="current">Meu time atual</option><option value="build">Montar time nesta página</option>{savedTeams.map((savedTeam) => <option key={savedTeam.id} value={savedTeam.id}>{savedTeam.name}</option>)}</select></label>
-        <label>Time do Treinador 2<select value={directEnemySource} onChange={(event) => setDirectEnemySource(event.target.value)}><option value="current">Meu time atual</option><option value="build">Montar time nesta página</option>{savedTeams.map((savedTeam) => <option key={savedTeam.id} value={savedTeam.id}>{savedTeam.name}</option>)}</select></label>
+        <label>Time do Treinador 1<select value={directPlayerSource} onChange={(event) => setDirectTeamSource("player", event.target.value)}><option value="current">Meu time atual</option><option value="build">Montar time nesta página</option>{savedTeams.map((savedTeam) => <option key={savedTeam.id} value={savedTeam.id}>{savedTeam.name}</option>)}</select></label>
+        <label>Time do Treinador 2<select value={directEnemySource} onChange={(event) => setDirectTeamSource("enemy", event.target.value)}><option value="current">Meu time atual</option><option value="build">Montar time nesta página</option>{savedTeams.map((savedTeam) => <option key={savedTeam.id} value={savedTeam.id}>{savedTeam.name}</option>)}</select></label>
       </div>{(directPlayerSource === "build" || directEnemySource === "build") && <div className="direct-builder"><div className="direct-builder-tabs"><button className={directBuilderSide === "player" ? "active" : ""} onClick={() => setDirectBuilderSide("player")}>Time do Treinador 1 ({directCustomTeams.player.length}/6)</button><button className={directBuilderSide === "enemy" ? "active" : ""} onClick={() => setDirectBuilderSide("enemy")}>Time do Treinador 2 ({directCustomTeams.enemy.length}/6)</button></div><input value={directBuilderQuery} onChange={(event) => setDirectBuilderQuery(event.target.value)} placeholder="Buscar Pokémon para montar o time..." /><div className="direct-builder-selected">{builderTeam.length ? builderTeam.map((pokemon) => <button key={pokemon.id} onClick={() => toggleDirectPokemon(pokemon)}>{pokemon.name} ×</button>) : <small>Escolha até seis Pokémon abaixo.</small>}</div><div className="direct-builder-grid">{builderOptions.map((pokemon) => <button className={builderTeam.some((item) => item.id === pokemon.id) ? "selected" : ""} key={pokemon.id} onClick={() => toggleDirectPokemon(pokemon)}><img src={pokemon.image} alt="" /><span>{pokemon.name}</span></button>)}</div></div>}<div className="direct-battle-actions"><button className="battle-button" onClick={() => startDirectBattle(false)} disabled={battleLoading || Boolean(activeBattle) || sourceNeedsTeam(directPlayerSource, "player") || sourceNeedsTeam(directEnemySource, "enemy")}>{battleLoading ? "Preparando batalha..." : "Começar batalha"}</button><button className="secondary-button" onClick={() => startDirectBattle(true)} disabled={battleLoading || Boolean(activeBattle) || sourceNeedsTeam(directPlayerSource, "player") || sourceNeedsTeam(directEnemySource, "enemy")}>{battleLoading ? "Preparando..." : "Assistir review"}</button></div></div>
+      {pendingBattleSetup && <BattleStartSelection trainer={pendingBattleSetup.player} onSelect={confirmBattleStart} onCancel={() => setPendingBattleSetup(null)} loading={battleLoading} />}
       {activeBattle && <BattleArena battle={activeBattle} onMove={playMove} onSwitch={switchPokemon} />}
     </section>;
+  }
+
+  if (arenaMode === "campaign") {
+    if (campaignEntryChoice === "menu") {
+      return <CampaignEntryScreen hasSavedCampaign={Boolean(savedCampaign)} onNew={() => startCampaign()} onContinue={continueCampaign} onBack={() => { setArenaMode(null); setCampaignEntryChoice(null); }} loading={campaignLoading} />;
+    }
+    return <CampaignScreen
+      campaign={campaign}
+      loading={campaignLoading}
+      error={error}
+      choice={campaignChoice}
+      onStart={startCampaign}
+      onChoiceMenu={openCampaignChoice}
+      onChoose={chooseCampaignOption}
+      onSave={saveCampaign}
+      hasSavedCampaign={Boolean(savedCampaign)}
+      swapIndex={campaignSwapIndex}
+      onSwap={swapCampaignRosterPokemon}
+      onBattle={beginCampaignBattle}
+      onBack={() => { setArenaMode(null); setCampaign(null); setCampaignChoice(null); setCampaignSwapIndex(null); setActiveBattle(null); setPendingBattleSetup(null); }}
+      pendingBattleSetup={pendingBattleSetup}
+      activeBattle={activeBattle}
+      onSelectInitial={confirmBattleStart}
+      onCancelInitial={() => setPendingBattleSetup(null)}
+      battleLoading={battleLoading}
+      onMove={playMove}
+      onSwitch={switchPokemon}
+    />;
   }
 
   if (arenaMode === "competition" || arenaMode === "review") {
@@ -1267,7 +1595,7 @@ function BattlesPage({ team, chosenMoves, pokemonCatalog, savedTeams }) {
       {error && <div className="api-error">{error}</div>}
       <button className="arena-back-button" onClick={() => { setArenaMode(null); setTournament(null); setActiveBattle(null); }}>← Escolher outro modo</button>
       {!tournament && <div className="tournament-size-control"><label>Número de treinadores<select value={tournamentSize} onChange={(event) => setTournamentSize(Number(event.target.value))}>{tournamentSizes.map((size) => <option key={size} value={size}>{size} treinadores</option>)}</select></label><small>{tournamentSize - 1} adversários serão criados automaticamente.</small></div>}
-      {!team.length ? <EmptyPage text="Adicione Pokémon ao seu time antes de entrar no torneio." /> : <><div className="tournament-actions"><button className="battle-button" onClick={() => startTournament(arenaMode === "review")} disabled={loading || battleLoading}>{loading ? "Montando torneio..." : tournament ? "Novo torneio" : arenaMode === "review" ? "Montar review" : "Montar torneio"}</button>{tournament && !tournament.champion && (!tournament.eliminated || arenaMode === "review") && <><button className="secondary-button" onClick={() => setReviewMode((current) => !current)}>{reviewMode ? "Sair do modo review" : "Modo review"}</button><button className="secondary-button" onClick={simulateRound}>Simular todas</button><button className="secondary-button" onClick={simulateOneMatch}>Simular uma</button>{reviewMode && <button className="secondary-button" onClick={reviewNextMatch}>Ver próxima luta</button>}</>}</div>{battleLoading && <div className="loading-card">Carregando os golpes da batalha...</div>}{activeBattle && <BattleArena battle={activeBattle} onMove={playMove} onSwitch={switchPokemon} />}{tournament && !activeBattle && <><div className="round-title"><span>{roundTitle}</span><small>{tournament.champion ? `Campeão: ${tournament.champion.name}` : `${currentMatches.length} batalha(s)`}</small></div><div className="tournament-grid">{currentMatches.map((match) => <TournamentMatch key={match.id} match={match} onBattle={beginBattle} reviewMode={reviewMode} onReview={beginReviewBattle} />)}</div>{tournament.champion && <div className="champion-card"><img src={showdownTrainerSprite(tournament.champion.trainerSprite)} alt={tournament.champion.name} /><div><strong>🏆 {tournament.champion.name} venceu o torneio!</strong><span>Equipe vencedora</span><div className="champion-team">{tournament.champion.team.map((pokemon) => <img key={pokemon.id} src={pokemon.image || showdownPokemonSprite(pokemon)} alt={pokemon.name} title={pokemon.name} />)}</div></div></div>}{tournament.eliminated && arenaMode !== "review" && <div className="elimination-card">Seu time foi derrotado. Monte um novo torneio para tentar novamente.</div>}</>}</>}</section>;
+      {!team.length ? <EmptyPage text="Adicione Pokémon ao seu time antes de entrar no torneio." /> : <><div className="tournament-actions"><button className="battle-button" onClick={() => startTournament(arenaMode === "review")} disabled={loading || battleLoading}>{loading ? "Montando torneio..." : tournament ? "Novo torneio" : arenaMode === "review" ? "Montar review" : "Montar torneio"}</button>{tournament && !tournament.champion && (!tournament.eliminated || reviewMode) && <><button className="secondary-button" onClick={() => setReviewMode((current) => !current)}>{reviewMode ? "Sair do modo review" : "Modo review"}</button><button className="secondary-button" onClick={simulateRound}>Simular todas</button><button className="secondary-button" onClick={simulateOneMatch}>Simular uma</button>{reviewMode && <button className="secondary-button" onClick={reviewNextMatch}>Ver próxima luta</button>}</>}</div>{battleLoading && <div className="loading-card">Carregando os golpes da batalha...</div>}{pendingBattleSetup && <BattleStartSelection trainer={pendingBattleSetup.player} onSelect={confirmBattleStart} onCancel={() => setPendingBattleSetup(null)} loading={battleLoading} />}{activeBattle && <BattleArena battle={activeBattle} onMove={playMove} onSwitch={switchPokemon} />}{tournament && !activeBattle && !pendingBattleSetup && <><div className="round-title"><span>{roundTitle}</span><small>{tournament.champion ? `Campeão: ${tournament.champion.name}` : `${currentMatches.length} batalha(s)`}</small></div><div className="tournament-grid">{currentMatches.map((match) => <TournamentMatch key={match.id} match={match} onBattle={beginBattle} reviewMode={reviewMode} onReview={beginReviewBattle} />)}</div>{tournament.champion && <div className="champion-card"><img src={showdownTrainerSprite(tournament.champion.trainerSprite)} alt={tournament.champion.name} /><div><strong>🏆 {tournament.champion.name} venceu o torneio!</strong><span>Equipe vencedora</span><div className="champion-team">{tournament.champion.team.map((pokemon) => <img key={pokemon.id} src={pokemon.image || showdownPokemonSprite(pokemon)} alt={pokemon.name} title={pokemon.name} />)}</div></div></div>}{tournament.eliminated && arenaMode !== "review" && <div className="elimination-card">Seu time foi derrotado. Agora você pode revisar as lutas ou simular as próximas rodadas para descobrir o campeão.</div>}</>}</>}</section>;
   }
 
   const roundNames = ["Quartas de final", "Semifinais", "Grande final"];
@@ -1318,16 +1646,84 @@ function BattleArena({ battle, onMove, onSwitch }) {
   const selectMove = (move) => { setMenu("main"); onMove(move); };
   const selectPokemon = (index) => { setMenu("main"); onSwitch(index); };
   const renderMoveMenu = () => <div className="classic-move-menu"><div className="move-menu-title">Escolha um golpe</div><div className="classic-move-grid">{playerPokemon.moves.map((move) => <button key={move.id || move.name} onClick={() => selectMove(move)}><MoveArtwork move={move} /><span className="move-button-copy"><strong>{moveLabel(move)}</strong><small>{moveTypeNames[move.type] || move.type} · {categoryNames[move.category]} · PP {move.pp || "—"}</small></span></button>)}</div><button className="classic-back" onClick={() => setMenu("main")}>VOLTAR</button></div>;
-  const renderPokemonMenu = () => <div className="classic-pokemon-menu"><div className="move-menu-title">{forcedReplacement ? "Escolha o Pokémon que entrará" : "Escolha um Pokémon"} <small>{forcedReplacement ? "Substituição obrigatória" : `Trocas disponíveis: ${battle.playerSwitchTokens}`}</small></div><div className="classic-pokemon-grid">{battle.player.team.map((pokemon, index) => <button key={pokemon.id} disabled={(!forcedReplacement && battle.playerSwitchTokens < 1) || index === battle.playerIndex || battle.faintedPlayer.includes(index)} onClick={() => selectPokemon(index)}><img src={pokemon.image} alt="" /><span>{pokemon.name}</span><small>{index === battle.playerIndex ? "EM CAMPO" : battle.faintedPlayer.includes(index) ? "DESMAIADO" : !forcedReplacement && battle.playerSwitchTokens < 1 ? "AGUARDE 2 KOs" : "DISPONÍVEL"}</small></button>)}</div>{!forcedReplacement && <button className="classic-back" onClick={() => setMenu("main")}>VOLTAR</button>}</div>;
+  const renderPokemonMenu = () => <div className="classic-pokemon-menu"><div className="move-menu-title">{forcedReplacement ? "Escolha o Pokémon que entrará" : "Escolha um Pokémon"} <small>{forcedReplacement ? "Substituição obrigatória" : battle.campaign ? "Troca livre na campanha" : `Trocas disponíveis: ${battle.playerSwitchTokens}`}</small></div><div className="classic-pokemon-grid">{battle.player.team.map((pokemon, index) => <button key={pokemon.id} disabled={(!forcedReplacement && !battle.campaign && battle.playerSwitchTokens < 1) || index === battle.playerIndex || battle.faintedPlayer.includes(index)} onClick={() => selectPokemon(index)}><img src={pokemon.image} alt="" /><span>{pokemon.name}</span><small>{index === battle.playerIndex ? "EM CAMPO" : battle.faintedPlayer.includes(index) ? "DESMAIADO" : !forcedReplacement && !battle.campaign && battle.playerSwitchTokens < 1 ? "AGUARDE 2 KOs" : "DISPONÍVEL"}</small></button>)}</div>{!forcedReplacement && <button className="classic-back" onClick={() => setMenu("main")}>VOLTAR</button>}</div>;
   const controls = battle.review
     ? <div className="classic-command"><div className="classic-prompt">Revisão automática: as duas IAs estão batalhando...</div></div>
     : forcedReplacement ? renderPokemonMenu()
-    : <>{menu === "main" && <div className="classic-command"><div className="classic-prompt">{battle.resolving ? "Aguarde o resultado..." : `O que ${playerPokemon.name} fará?`}</div><button disabled={battle.resolving} onClick={() => setMenu("fight")}>FIGHT</button><button disabled={battle.resolving} onClick={() => setMenu("pokemon")}>POKÉMON</button></div>}{menu === "fight" && renderMoveMenu()}{menu === "pokemon" && renderPokemonMenu()}{menu !== "pokemon" && <div className="classic-switch-row"><strong>Switch · {battle.playerSwitchTokens} disponível(is)</strong><div>{battle.player.team.map((pokemon, index) => <button key={pokemon.id} disabled={battle.resolving || battle.playerSwitchTokens < 1 || index === battle.playerIndex || battle.faintedPlayer.includes(index)} onClick={() => selectPokemon(index)}><img src={pokemon.image} alt="" /><span>{pokemon.name}</span></button>)}</div></div>}</>;
+    : <>{menu === "main" && <div className="classic-command"><div className="classic-prompt">{battle.resolving ? "Aguarde o resultado..." : `O que ${playerPokemon.name} fará?`}</div><button disabled={battle.resolving} onClick={() => setMenu("fight")}>FIGHT</button><button disabled={battle.resolving} onClick={() => setMenu("pokemon")}>POKÉMON</button></div>}{menu === "fight" && renderMoveMenu()}{menu === "pokemon" && renderPokemonMenu()}{menu !== "pokemon" && <div className="classic-switch-row"><strong>{battle.campaign ? "Switch livre" : `Switch · ${battle.playerSwitchTokens} disponível(is)`}</strong><div>{battle.player.team.map((pokemon, index) => <button key={pokemon.id} disabled={battle.resolving || (!battle.campaign && battle.playerSwitchTokens < 1) || index === battle.playerIndex || battle.faintedPlayer.includes(index)} onClick={() => selectPokemon(index)}><img src={pokemon.image} alt="" /><span>{pokemon.name}</span></button>)}</div></div>}</>;
   return <div className="battle-arena"><div className="battle-header"><span>{battle.player.name}<TeamIndicators team={battle.player.team} fainted={battle.faintedPlayer} current={battle.playerIndex} /></span><strong>VS</strong><span><TeamIndicators team={battle.enemy.team} fainted={battle.faintedEnemy} current={battle.enemyIndex} />{battle.enemy.name}</span></div><div className="battle-layout"><div className="battle-left"><div className="battle-field"><div className={`battle-side enemy-side ${battle.pendingReplacement?.side === "enemy" ? "fainted-side" : ""}`}><div className="battle-status"><strong>{enemyPokemon.name}</strong><StatusDisplay status={battle.enemyStatuses[ battle.enemyIndex ]} /><span>Lv {enemyPokemon.level || 100}</span><span>HP {battle.enemyHp}/{enemyMaxHp}</span><div className="hp-track"><i className={hpState(battle.enemyHp, enemyMaxHp)} style={{ width: hpPercent(battle.enemyHp, enemyMaxHp) }} /></div><BoostDisplay boosts={battle.enemyBoosts[ battle.enemyIndex ]} /></div><BattleSprite pokemon={enemyPokemon} enemy /></div><div className={`battle-side player-side ${battle.pendingReplacement?.side === "player" ? "fainted-side" : ""}`}><BattleSprite pokemon={playerPokemon} /><div className="battle-status"><strong>{playerPokemon.name}</strong><StatusDisplay status={battle.playerStatuses[ battle.playerIndex ]} /><span>Lv {playerPokemon.level || 100}</span><span>HP {battle.playerHp}/{playerMaxHp}</span><div className="hp-track"><i className={hpState(battle.playerHp, playerMaxHp)} style={{ width: hpPercent(battle.playerHp, playerMaxHp) }} /></div><BoostDisplay boosts={battle.playerBoosts[ battle.playerIndex ]} /></div></div>{(battle.animations || []).map((animation, index) => <div className={`battle-fx ${animation.side} type-${animation.type}`} style={{ animationDelay: `${index * 380}ms` }} key={animation.id}>{animation.asset ? <img src={animation.asset} alt="" /> : <span>{animation.symbol}</span>}</div>)}</div><div className="classic-controls">{controls}</div></div><aside className="battle-log-side"><div className="trainer-rail"><div><img src={showdownTrainerSprite(battle.enemy.trainerSprite)} alt="" /><small>{battle.enemy.name}</small></div><div><img src={showdownTrainerSprite(battle.player.trainerSprite)} alt="" /><small>{battle.player.name}</small></div></div><div className="battle-log" ref={logRef}>{battle.log.map((line, index) => <p className={line.startsWith("---") ? "turn-divider" : ""} key={`${line}-${index}`}>{line}</p>)}</div></aside></div></div>;
 }
 
+function BattleStartSelection({ trainer, pokemonTeam = trainer.team, onSelect, onCancel, loading }) {
+  return <div className="battle-start-selection">
+    <div className="battle-start-selection-heading">
+      <strong>Escolha seu Pokémon inicial</strong>
+      <small>O Pokémon inicial do adversário será sorteado depois da sua escolha.</small>
+    </div>
+    <div className="battle-start-pokemon-grid">
+      {pokemonTeam.map((pokemon, index) => <button key={`${pokemon.id}-${index}`} onClick={() => onSelect(index)} disabled={loading}>
+        <PokemonImage pokemon={pokemon} alt="" />
+        <span>{pokemon.name}</span>
+        <small>Começar com este</small>
+      </button>)}
+    </div>
+    <button className="classic-back" onClick={onCancel} disabled={loading}>CANCELAR</button>
+  </div>;
+}
+
+function CampaignEntryScreen({ hasSavedCampaign, onNew, onContinue, onBack, loading }) {
+  return <section className="subpage campaign-entry-page"><div className="subpage-heading"><span className="section-label">Campanha</span><h2>Campanha Kanto</h2><p>Escolha como deseja entrar na sua jornada.</p></div><div className="campaign-entry-grid"><div className="campaign-entry-card"><span>🌿</span><h3>Nova campanha</h3><p>Comece uma nova jornada e substitua o salvamento atual ao salvar.</p><button className="battle-button" onClick={onNew} disabled={loading}>{loading ? "Preparando..." : "Começar nova"}</button></div><div className="campaign-entry-card"><span>💾</span><h3>Continuar campanha</h3><p>{hasSavedCampaign ? "Retome do ponto salvo anteriormente." : "Nenhuma campanha salva ainda."}</p><button className="secondary-button" onClick={onContinue} disabled={!hasSavedCampaign || loading}>Continuar</button></div></div><button className="arena-back-button" onClick={onBack}>← Escolher outro modo</button></section>;
+}
+
+function CampaignMoveSelection({ choice, onChoose, loading }) {
+  const currentMoves = choice.pokemon.moves || [];
+  const dropMove = (event, currentIndex) => {
+    event.preventDefault();
+    const newIndex = Number(event.dataTransfer.getData("campaign-move-index"));
+    const newMove = choice.newMoves[newIndex];
+    if (newMove) onChoose({ action: "replaceMove", currentIndex, newMove });
+  };
+  return <div className="campaign-choice-card campaign-move-choice"><h3>Escolha como trocar os golpes</h3><p>Arraste um dos 2 golpes novos para cima do golpe antigo que deseja substituir.</p><div className="campaign-move-columns"><div><strong>Golpes atuais</strong><div className="campaign-current-moves">{currentMoves.map((move, index) => <button className="campaign-current-move" key={`${move.name}-${index}`} onDragOver={(event) => event.preventDefault()} onDrop={(event) => dropMove(event, index)}><span>{moveLabel(move)}</span><small>Solte aqui para substituir</small></button>)}</div></div><div><strong>2 golpes novos</strong><div className="campaign-new-moves">{choice.newMoves.map((move, index) => <button className="campaign-new-move" draggable={!loading} onDragStart={(event) => event.dataTransfer.setData("campaign-move-index", String(index))} key={move.name}><span>{moveLabel(move)}</span><small>{move.type}</small></button>)}</div></div></div><button className="classic-back" onClick={() => onChoose({ action: "skipMove" })} disabled={loading}>NÃO MUDAR OS GOLPES</button></div>;
+}
+
+function CampaignScreen({ campaign, loading, error, choice, onStart, onChoiceMenu, onChoose, onSave, hasSavedCampaign, swapIndex, onSwap, onBattle, onBack, pendingBattleSetup, activeBattle, onSelectInitial, onCancelInitial, battleLoading, onMove, onSwitch }) {
+  const titular = campaign?.playerTeam.slice(0, campaign.titularCount) || [];
+  const reserves = campaign?.playerTeam.slice(campaign?.titularCount || 0) || [];
+  const opponent = campaign?.trainers[campaign.opponentIndex];
+  const gym = campaignGymDefinitions[campaign?.gymIndex || 0];
+  const evolutionOptions = choice?.type === "evolve" ? choice.options : [];
+  const hasEvolution = Boolean(campaign?.playerTeam.some((pokemon) => campaignEvolutionMap[pokemon.id] && pokemonList.some((candidate) => candidate.id === campaignEvolutionMap[pokemon.id])));
+  const pathProgress = campaign && campaign.opponentIndex < 4
+    ? `Treinadores no caminho: ${campaign.opponentIndex + 1}/4 · faltam ${4 - campaign.opponentIndex - 1} até ${gym?.name || "o ginásio"}`
+    : `Ginásio ${(campaign?.gymIndex || 0) + 1}/8 · ${gym?.name || "Líder"}`;
+  return <section className="subpage campaign-page">
+    <div className="subpage-heading"><span className="section-label">Campanha</span><h2>Kanto: caminho até Brock</h2><p>Inicial aleatório, parceiro, capturas e evolução. Sua equipe pode ter até 9 Pokémon: 6 titulares e 3 reservas.</p></div>
+    {error && <div className="api-error">{error}</div>}
+    <div className="campaign-top-actions"><button className="arena-back-button" onClick={onBack}>← Escolher outro modo</button>{campaign && <button className="secondary-button" onClick={onSave}>💾 Salvar campanha</button>}{hasSavedCampaign && campaign && <small>Campanha salva disponível</small>}</div>
+    {!campaign ? <div className="campaign-start-card"><h3>Começar campanha em Kanto</h3><p>Você receberá um inicial aleatório de Kanto e um parceiro aleatório em sua primeira forma.</p><button className="battle-button" onClick={onStart} disabled={loading}>{loading ? "Preparando Kanto..." : "Começar campanha"}</button></div> : <>
+      <div className="campaign-progress"><strong>{campaign.phase === "complete" ? "🏆 Kanto concluída!" : campaign.phase === "lost" ? "Campanha encerrada" : campaign.phase === "setup" ? "Escolha sua equipe inicial" : `Vitórias: ${campaign.wins} · pontos: ${campaign.winPoints || 0}/3`}</strong><span>{campaign.phase === "complete" ? "Você derrotou todos os líderes de Kanto." : campaign.phase === "lost" ? "Suas quatro vidas acabaram." : campaign.phase === "setup" ? "Escolha um inicial e depois um parceiro." : <>{`Vidas: ${"❤️".repeat(Math.max(0, campaign.lives))}${"🖤".repeat(Math.max(0, 4 - campaign.lives))} · ${pathProgress}`}</>}</span></div>
+      <div className="campaign-badges"><div className="campaign-card-heading"><h3>Insígnias de Kanto</h3><small>{campaign.badges.length}/8 conquistadas</small></div><div className="campaign-badge-grid">{[{ id: "boulder", name: "Pedra" }, { id: "cascade", name: "Cascata" }, { id: "thunder", name: "Trovão" }, { id: "rainbow", name: "Arco-íris" }, { id: "soul", name: "Alma" }, { id: "marsh", name: "Pântano" }, { id: "volcano", name: "Vulcão" }, { id: "earth", name: "Terra" }].map((badge) => <div className={`campaign-badge ${campaign.badges.includes(badge.id) ? "unlocked" : "locked"}`} key={badge.id} title={badge.name}><span>◆</span><small>{badge.name}</small></div>)}</div></div>
+      <div className="campaign-team-card"><div className="campaign-card-heading"><h3>Sua equipe ({campaign.playerTeam.length}/9)</h3><small>{titular.length}/6 titulares · {reserves.length}/3 reservas</small></div><p className="campaign-roster-hint">Clique em um titular e depois em uma reserva para trocar os dois quando quiser.</p><div className="campaign-team-grid">{campaign.playerTeam.map((pokemon, index) => <button className={`campaign-pokemon ${index >= campaign.titularCount ? "reserve" : ""} ${swapIndex === index ? "swap-selected" : ""}`} key={`${pokemon.id}-${index}`} onClick={() => onSwap(index)}><PokemonImage pokemon={pokemon} alt="" /><strong>{pokemon.name}</strong><small>{index >= campaign.titularCount ? "Reserva" : "Titular"}</small></button>)}</div></div>
+      {(choice?.type === "starter" || choice?.type === "partner") && <div className="campaign-choice-modal" role="dialog" aria-modal="true" aria-labelledby="campaign-choice-title"><div className="campaign-choice-card"><span className="campaign-choice-step">{choice.type === "starter" ? "ETAPA 1 DE 2" : "ETAPA 2 DE 2"}</span><h3 id="campaign-choice-title">{choice.type === "starter" ? "Escolha seu Pokémon inicial" : "Escolha seu parceiro"}</h3><p>{choice.type === "starter" ? "Sorteamos três Pokémon de Kanto, em formas aleatórias e sem lendários. Nenhum entra no time até você escolher." : "Sorteamos três parceiros. Escolha apenas um para entrar no seu time."}</p><div className="campaign-options-grid">{choice.options.map((pokemon) => <button key={pokemon.id} onClick={() => onChoose(pokemon)} disabled={loading}><PokemonImage pokemon={pokemon} alt="" /><strong>{pokemon.name}</strong><small>{formatTypes(pokemon.types || [])}</small></button>)}</div></div></div>}
+      {campaign.phase === "loading-stage" && <div className="campaign-next-card"><h3>Preparando o próximo caminho...</h3><p>Os quatro treinadores e o próximo líder de ginásio estão sendo sorteados.</p></div>}
+      {campaign.phase === "battle" && !activeBattle && !pendingBattleSetup && <div className="campaign-next-card"><h3>{opponent?.name} <small>{opponent?.campaignLabel} · {opponent?.team.length} Pokémon{opponent?.isGymLeader ? ` · Tipo ${opponent.gymType}` : ""}</small></h3><p>Escolha seus titulares iniciais antes de revelar o Pokémon adversário.</p><button className="battle-button" onClick={onBattle} disabled={loading}>Enfrentar {opponent?.name}</button></div>}
+      {campaign.phase === "choice" && !choice && <div className="campaign-choice-card"><h3>Recompensa após 3 vitórias</h3><p>Escolha uma nova captura ou evolua um Pokémon da sua equipe.</p><div className="campaign-choice-actions"><button className="battle-button" onClick={() => onChoiceMenu("capture")} disabled={loading}>Escolher novo Pokémon</button><button className="secondary-button" onClick={() => onChoiceMenu("evolve")} disabled={loading || !evolutionOptions.length}>Evoluir um Pokémon</button></div></div>}
+      {choice?.type === "menu" && <div className="campaign-choice-card"><h3>Recompensa após 3 vitórias</h3><p>Escolha uma nova captura ou evolua um Pokémon da sua equipe.</p><div className="campaign-choice-actions"><button className="battle-button" onClick={() => onChoiceMenu("capture")} disabled={loading}>Escolher novo Pokémon</button><button className="secondary-button" onClick={() => onChoiceMenu("evolve")} disabled={loading || !hasEvolution}>Evoluir um Pokémon</button></div></div>}
+      {choice?.type === "capture" && <div className="campaign-choice-card"><h3>Escolha 1 dos 3 Pokémon</h3><div className="campaign-options-grid">{choice.options.map((pokemon) => <button key={pokemon.id} onClick={() => onChoose(pokemon)} disabled={loading}><PokemonImage pokemon={pokemon} alt="" /><strong>{pokemon.name}</strong><small>{formatTypes(pokemon.types || [])}</small></button>)}</div></div>}
+      {choice?.type === "replace" && <div className="campaign-choice-card"><h3>Escolha qual Pokémon substituir</h3><p>Seu time já tem 9 Pokémon. O novo Pokémon escolhido foi <strong>{choice.newPokemon.name}</strong>.</p><div className="campaign-options-grid campaign-replace-grid">{campaign.playerTeam.map((pokemon, index) => <button key={`${pokemon.id}-${index}`} onClick={() => onChoose({ index })} disabled={loading}><PokemonImage pokemon={pokemon} alt="" /><strong>Trocar {pokemon.name}</strong><small>{index < campaign.titularCount ? "Titular" : "Reserva"}</small></button>)}</div></div>}
+      {choice?.type === "move" && <div className="campaign-choice-card"><h3>Escolha um Pokémon para receber novos golpes</h3><p>Selecione um Pokémon da sua equipe para sortear 2 golpes novos.</p><div className="campaign-options-grid campaign-move-pokemon-grid">{campaign.playerTeam.map((pokemon, index) => <button key={`${pokemon.id}-${index}`} onClick={() => onChoose({ index })} disabled={loading}><PokemonImage pokemon={pokemon} alt="" /><strong>{pokemon.name}</strong><small>{(pokemon.moves || []).length} golpes atuais</small></button>)}</div></div>}
+      {choice?.type === "move-select" && <CampaignMoveSelection choice={choice} onChoose={onChoose} loading={loading} />}
+      {choice?.type === "evolve" && <div className="campaign-choice-card"><h3>Escolha quem evoluir</h3><div className="campaign-options-grid">{choice.options.map((option) => <button key={option.index} onClick={() => onChoose(option)} disabled={loading}><PokemonImage pokemon={option.pokemon} alt="" /><span>→</span><PokemonImage pokemon={option.next} alt="" /><strong>{option.pokemon.name} → {option.next.name}</strong></button>)}</div></div>}
+      {campaign.phase === "complete" && <div className="campaign-complete-card"><strong>🏆 Kanto foi concluída!</strong><span>Você derrotou todos os líderes de ginásio.</span></div>}
+      {campaign.phase === "lost" && <div className="campaign-complete-card"><strong>A campanha terminou nesta tentativa.</strong><button className="battle-button" onClick={onStart} disabled={loading}>{loading ? "Recomeçando..." : "Recomeçar campanha"}</button></div>}
+      {pendingBattleSetup && <BattleStartSelection trainer={pendingBattleSetup.player} pokemonTeam={pendingBattleSetup.player.team.slice(0, campaign.titularCount)} onSelect={onSelectInitial} onCancel={onCancelInitial} loading={battleLoading} />}
+      {activeBattle && <BattleArena battle={activeBattle} onMove={onMove} onSwitch={onSwitch} />}
+    </>}
+  </section>;
+}
+
 function TournamentMatch({ match, onBattle, reviewMode, onReview }) {
-  const trainer = (candidate) => <div className={`trainer ${match.winner?.id === candidate.id ? "winner" : ""}`}><div className="trainer-heading"><strong>{candidate.name}{candidate.isUser ? " (você)" : ""}</strong><small>{candidate.team.length} Pokémon</small></div><div className="fighter-list">{candidate.team.map((pokemon) => <div key={pokemon.id}><img src={pokemon.image} alt="" /><span>{pokemon.name}<small>{pokemon.moves.slice(0, 4).map(moveLabel).join(", ")}</small></span></div>)}</div></div>;
+  const trainer = (candidate) => <div className={`trainer ${match.winner?.id === candidate.id ? "winner" : ""}`}><div className="trainer-heading"><strong>{candidate.name}{candidate.isUser ? " (você)" : ""}</strong><small>{candidate.team.length} Pokémon</small></div><div className="fighter-list">{candidate.team.map((pokemon) => <div key={pokemon.id}><PokemonImage pokemon={pokemon} alt="" /><span>{pokemon.name}<small>{(pokemon.moves || []).slice(0, 4).map(moveLabel).join(", ")}</small></span></div>)}</div></div>;
   return <article className="tournament-match">{trainer(match.a)}<div className="versus">VS</div>{trainer(match.b)}{match.winner ? <div className="match-result">Vencedor: {match.winner.name}</div> : reviewMode ? <button className="match-battle-button" onClick={() => onReview(match)}>Revisar luta</button> : (match.a.isUser || match.b.isUser) ? <button className="match-battle-button" onClick={() => onBattle(match)}>Batalhar</button> : null}</article>;
 }
 
